@@ -2,14 +2,14 @@
 import React, { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// ดึงการเชื่อมต่อของจริงมาใช้งาน
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co'
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder_key'
 const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
 export default function App() {
-  const [session, setSession] = useState(null)
-  const [profile, setProfile] = useState(null)
+  // เพิ่ม <any> เพื่อแก้ปัญหา TypeScript Error
+  const [session, setSession] = useState<any>(null)
+  const [profile, setProfile] = useState<any>(null)
   const [globalLoading, setGlobalLoading] = useState(true)
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export default function App() {
 /* ==========================================
    คอมโพเนนต์: หน้าเข้าสู่ระบบ / สมัครสมาชิก
 ========================================== */
-function AuthPage({ supabase }) {
+function AuthPage({ supabase }: { supabase: any }) {
   const [isLogin, setIsLogin] = useState(true)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
@@ -79,12 +79,12 @@ function AuthPage({ supabase }) {
     gender: 'ชาย', phone_number: '', security_question: 'ชื่อสัตว์เลี้ยงตัวแรกของคุณคืออะไร?', security_answer: ''
   })
 
-  const handleRegChange = (e) => {
+  const handleRegChange = (e: any) => {
     const { name, value } = e.target
     setRegData(prev => ({ ...prev, [name]: value }))
   }
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: any) => {
     e.preventDefault()
     setLoading(true)
     setMessage({ type: '', text: '' })
@@ -97,7 +97,7 @@ function AuthPage({ supabase }) {
     }
   }
 
-  const handleRegister = async (e) => {
+  const handleRegister = async (e: any) => {
     e.preventDefault()
     setLoading(true)
     setMessage({ type: '', text: '' })
@@ -115,7 +115,7 @@ function AuthPage({ supabase }) {
       }
       setMessage({ type: 'success', text: 'สมัครสมาชิกสำเร็จ! คุณสามารถเข้าสู่ระบบได้เลย' })
       setIsLogin(true)
-    } catch (err) {
+    } catch (err: any) {
       setMessage({ type: 'error', text: `ข้อผิดพลาด: ${err.message}` })
     } finally {
       setLoading(false)
@@ -124,14 +124,10 @@ function AuthPage({ supabase }) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 p-4 sm:p-8 font-sans text-slate-800 relative overflow-hidden">
-      
-      {/* ของตกแต่งพื้นหลัง */}
       <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-400/20 rounded-full blur-3xl"></div>
       <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-indigo-400/20 rounded-full blur-3xl"></div>
 
       <div className={`relative z-10 w-full bg-white/90 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white overflow-hidden transition-all duration-500 ease-in-out ${isLogin ? 'max-w-md' : 'max-w-3xl'}`}>
-        
-        {/* แถบด้านบนของฟอร์ม */}
         <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-center text-white">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl backdrop-blur-sm mb-4 shadow-inner">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -143,8 +139,6 @@ function AuthPage({ supabase }) {
         </div>
 
         <div className="p-8 sm:p-10">
-          
-          {/* ข้อความแจ้งเตือน */}
           {message.text && (
             <div className={`mb-6 p-4 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${message.type === 'error' ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'}`}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
@@ -157,12 +151,8 @@ function AuthPage({ supabase }) {
           )}
 
           {isLogin ? (
-            /* ==================================================================== */
-            /*                            ฟอร์มเข้าสู่ระบบ                             */
-            /* ==================================================================== */
             <form onSubmit={handleLogin} className="space-y-6">
               <h2 className="text-2xl font-bold text-slate-800 text-center mb-6">เข้าสู่ระบบ</h2>
-              
               <div className="space-y-5">
                 <div>
                   <label className="block text-sm font-semibold text-slate-600 mb-2">อีเมล</label>
@@ -177,22 +167,15 @@ function AuthPage({ supabase }) {
                     placeholder="••••••••" />
                 </div>
               </div>
-
               <button type="submit" disabled={loading} 
                 className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3.5 font-bold text-white shadow-lg shadow-blue-500/30 transition-all hover:scale-[1.02] hover:shadow-blue-500/40 disabled:scale-100 disabled:opacity-70">
                 {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
               </button>
             </form>
           ) : (
-            /* ==================================================================== */
-            /*                           ฟอร์มสมัครสมาชิก                             */
-            /* ==================================================================== */
             <form onSubmit={handleRegister} className="space-y-6 animate-fadeIn">
               <h2 className="text-2xl font-bold text-slate-800 text-center mb-8">ลงทะเบียนผู้ใช้งานใหม่</h2>
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                
-                {/* ข้อมูลบัญชี */}
                 <div className="md:col-span-2">
                   <div className="flex items-center gap-2 mb-4 text-indigo-600 font-bold border-b border-slate-100 pb-2">
                     <span className="bg-indigo-100 w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span> ข้อมูลบัญชี
@@ -210,8 +193,6 @@ function AuthPage({ supabase }) {
                     </div>
                   </div>
                 </div>
-                
-                {/* ข้อมูลส่วนตัว */}
                 <div className="md:col-span-2">
                   <div className="flex items-center gap-2 mb-4 text-indigo-600 font-bold border-b border-slate-100 pb-2">
                     <span className="bg-indigo-100 w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span> ข้อมูลส่วนตัว
@@ -251,11 +232,9 @@ function AuthPage({ supabase }) {
                     </div>
                   </div>
                 </div>
-
-                {/* ความปลอดภัย */}
                 <div className="md:col-span-2">
                   <div className="flex items-center gap-2 mb-4 text-indigo-600 font-bold border-b border-slate-100 pb-2">
-                    <span className="bg-indigo-100 w-6 h-6 rounded-full flex items-center justify-center text-xs">3</span> ความปลอดภัย (กู้คืนรหัสผ่าน)
+                    <span className="bg-indigo-100 w-6 h-6 rounded-full flex items-center justify-center text-xs">3</span> ความปลอดภัย
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -274,7 +253,6 @@ function AuthPage({ supabase }) {
                   </div>
                 </div>
               </div>
-
               <button type="submit" disabled={loading} 
                 className="w-full mt-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 py-3.5 font-bold text-white shadow-lg shadow-emerald-500/30 transition-all hover:scale-[1.01] hover:shadow-emerald-500/40 disabled:scale-100 disabled:opacity-70">
                 {loading ? 'กำลังบันทึกข้อมูล...' : 'สร้างบัญชีผู้ใช้งาน'}
@@ -282,7 +260,6 @@ function AuthPage({ supabase }) {
             </form>
           )}
 
-          {/* สลับหน้า Login / Register */}
           <div className="mt-8 text-center text-sm font-medium text-slate-500 border-t border-slate-100 pt-6">
             {isLogin ? (
               <p>ยังไม่มีบัญชีผู้ใช้งาน? <button onClick={() => setIsLogin(false)} className="text-blue-600 hover:text-blue-700 hover:underline transition">สมัครสมาชิกที่นี่</button></p>
@@ -290,7 +267,6 @@ function AuthPage({ supabase }) {
               <p>มีบัญชีผู้ใช้งานอยู่แล้ว? <button onClick={() => setIsLogin(true)} className="text-blue-600 hover:text-blue-700 hover:underline transition">กลับไปเข้าสู่ระบบ</button></p>
             )}
           </div>
-
         </div>
       </div>
     </div>
@@ -300,8 +276,8 @@ function AuthPage({ supabase }) {
 /* ==========================================
    คอมโพเนนต์: หน้า Admin และ User Dashboard
 ========================================== */
-function AdminDashboard({ profile, supabase, onLogout }) {
-  const [users, setUsers] = useState([])
+function AdminDashboard({ profile, supabase, onLogout }: { profile: any, supabase: any, onLogout: any }) {
+  const [users, setUsers] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => { fetchUsers() }, [])
@@ -312,7 +288,7 @@ function AdminDashboard({ profile, supabase, onLogout }) {
     setLoading(false)
   }
 
-  const handleRoleChange = async (userId, newRole) => {
+  const handleRoleChange = async (userId: string, newRole: string) => {
     const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', userId)
     if (!error) {
       alert('อัปเดตสิทธิ์สำเร็จ')
@@ -330,7 +306,6 @@ function AdminDashboard({ profile, supabase, onLogout }) {
           </div>
           <button onClick={onLogout} className="bg-red-500 hover:bg-red-600 px-5 py-2 rounded-xl font-medium transition shadow-sm">ออกจากระบบ</button>
         </div>
-        
         <div className="p-6">
           <h2 className="text-xl font-bold mb-4 text-slate-700">รายชื่อผู้ใช้งานในระบบ</h2>
           {loading ? (
@@ -375,14 +350,14 @@ function AdminDashboard({ profile, supabase, onLogout }) {
   )
 }
 
-function UserDashboard({ profile, onLogout }) {
+function UserDashboard({ profile, onLogout }: { profile: any, onLogout: any }) {
   const [stickId, setStickId] = useState('')
   const [inputCode, setInputCode] = useState('')
   const [isScanning, setIsScanning] = useState(false)
   const [location, setLocation] = useState({ lat: 13.7649, lng: 100.5383 })
   const [lastUpdate, setLastUpdate] = useState(new Date().toLocaleTimeString('th-TH'))
 
-  const handleRegister = (e) => {
+  const handleRegister = (e: any) => {
     e.preventDefault()
     if (inputCode.trim() !== '') setStickId(inputCode)
   }
@@ -426,7 +401,6 @@ function UserDashboard({ profile, onLogout }) {
             ออกจากระบบ
           </button>
         </div>
-        
         <div className="p-6 md:p-8">
           {!stickId ? (
             <div className="text-center py-10">
@@ -436,7 +410,6 @@ function UserDashboard({ profile, onLogout }) {
                 </div>
                 <h2 className="text-xl font-bold text-slate-800 mb-2">ยังไม่ได้ผูกไม้เท้าอัจฉริยะ</h2>
                 <p className="text-slate-500 text-sm mb-8">กรุณากรอกรหัสประจำตัวไม้เท้า หรือสแกน QR Code ที่ติดอยู่กับอุปกรณ์เพื่อเริ่มต้นใช้งาน</p>
-                
                 <form onSubmit={handleRegister} className="space-y-4">
                   <input type="text" placeholder="กรอกรหัสไม้เท้า (เช่น STK-123456)" value={inputCode} onChange={(e) => setInputCode(e.target.value)}
                     className="w-full text-center rounded-xl border border-slate-300 px-4 py-3.5 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 font-medium" />
@@ -444,13 +417,11 @@ function UserDashboard({ profile, onLogout }) {
                     ลงทะเบียนด้วยรหัส
                   </button>
                 </form>
-
                 <div className="relative flex items-center py-6">
                   <div className="flex-grow border-t border-slate-200"></div>
                   <span className="flex-shrink-0 mx-4 text-slate-400 text-sm font-medium">หรือ</span>
                   <div className="flex-grow border-t border-slate-200"></div>
                 </div>
-
                 <button onClick={handleScan} disabled={isScanning}
                   className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-lg disabled:bg-slate-400">
                   {isScanning ? (
@@ -520,7 +491,6 @@ function UserDashboard({ profile, onLogout }) {
                   LNG: {location.lng.toFixed(6)}
                 </div>
               </div>
-
             </div>
           )}
         </div>
